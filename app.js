@@ -19,7 +19,20 @@ var listShown = 0, currentFiltered = [];
 var map = L.map("map").setView([36.2, 138.25], 5);
 var lightTiles = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
   {maxZoom:18, attribution:'&copy; <a href="https://maps.gsi.go.jp/">国土地理院</a>'});
+/* 暗いモード用：標準地図タイル（色・地形の情報が多いので反転しても地形が見える） */
+var darkTiles = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",
+  {maxZoom:18, attribution:'&copy; <a href="https://maps.gsi.go.jp/">国土地理院</a>'});
 lightTiles.addTo(map);
+function applyThemeTiles(){
+  var dark = document.documentElement.getAttribute("data-theme") === "dark";
+  if(dark){
+    if(map.hasLayer(lightTiles)) map.removeLayer(lightTiles);
+    if(!map.hasLayer(darkTiles)) map.addLayer(darkTiles);
+  }else{
+    if(map.hasLayer(darkTiles)) map.removeLayer(darkTiles);
+    if(!map.hasLayer(lightTiles)) map.addLayer(lightTiles);
+  }
+}
 
 /* スクロールで地図に戻った時にタイルが消える問題への対策 */
 window.addEventListener("resize", function(){ map.invalidateSize(); });
@@ -52,7 +65,7 @@ Promise.all([
   fetch("data/index.json").then(function(r){ return r.json(); })
 ]).then(function(res){
   meta = res[0]; spots = res[1].spots;
-  buildEraButtons();
+  buildEraButtons(); buildLegend();
   document.getElementById("shownCount").textContent =
     "全" + fmt(meta.total) + "件（時代が分かるもの " + fmt(meta.known) + "件＋時代不明 " + fmt(meta.unknown) + "件）";
   applyFilters();
@@ -78,6 +91,14 @@ function buildEraButtons(){
     });
     row.appendChild(b);
   });
+}
+function buildLegend(){
+  var el = document.getElementById("legend");
+  var html = '<span class="legend-title">色の凡例</span>';
+  ERAS.forEach(function(e){
+    html += '<span class="legend-item"><span class="dot" style="background:' + ERA_COLOR[e] + '"></span>' + esc(e) + ' <span class="cnt">' + fmt(meta.eras[e] || 0) + '</span></span>';
+  });
+  el.innerHTML = html;
 }
 document.getElementById("keyword").addEventListener("input", function(e){
   keyword = e.target.value.trim(); applyFilters();
@@ -185,5 +206,6 @@ themeBtn.addEventListener("click", function(){
   var dark = document.documentElement.getAttribute("data-theme") !== "dark";
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   themeBtn.textContent = dark ? "☀️ 明るくする" : "🌙 暗くする";
+  applyThemeTiles();
 });
 })();

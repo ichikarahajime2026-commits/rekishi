@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>全国歴史マップ｜近所から日本の歴史を発見しよう！</title>
 <meta name="description" content="縄文時代から昭和まで、全国23,611件の歴史の場所を地図で探せるマップ。近所から日本の歴史を発見しよう！">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.Default.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -36,6 +36,14 @@
 
 <main>
   <section class="filters" aria-label="絞り込み">
+    <div class="howto">
+      <p class="howto-title">使い方</p>
+      <ol>
+        <li><span class="step-num">1</span>時代やキーワードで絞る</li>
+        <li><span class="step-num">2</span>地図のピンを押す</li>
+        <li><span class="step-num">3</span>詳しい説明が開きます</li>
+      </ol>
+    </div>
     <div class="filter-row">
       <input id="keyword" type="search" placeholder="名前・市で検索（例：姫路城）" aria-label="キーワード検索">
       <button id="listBtn" class="filter-btn" type="button">一覧を見る</button>
@@ -48,6 +56,8 @@
     <div id="map" aria-label="歴史の場所マップ"></div>
     <div class="map-credit">© oshimapjp</div>
   </div>
+
+  <div class="legend" id="legend" aria-label="時代の色の凡例"></div>
 
   <section id="listPanel" class="list-panel" hidden>
     <h2>一覧 <span id="listCount"></span></h2>
@@ -68,8 +78,8 @@
   <p>本の価格・在庫は2026年12月22日にAmazonで確認したものです。購入前に当日確認してください。</p>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
