@@ -109,6 +109,7 @@ html[data-theme="dark"] .map-credit{background:rgba(0,0,0,.6);color:#ddd}
 }
 .map-callout b{display:block; font-size:13px;}
 .map-callout .co-era{color:var(--muted); font-size:11px;}
+.map-callout .co-desc{color:var(--muted); font-size:11px;}
 .map-callout::before{display:none;}
 
 /* 一覧 */

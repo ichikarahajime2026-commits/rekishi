@@ -162,9 +162,21 @@ function updateCallouts(){
     var s = mk._spot;
     if(!s) continue;
     calloutMarkers.push(mk);
-    var html = '<b>' + esc(s[1]) + '</b><br><span class="co-era">' + esc(s[2]) + '</span>';
-    mk.bindTooltip(html, {permanent:true, direction:'top', offset:[0,-10], className:'map-callout', interactive:false});
+    fillCallout(mk, s);
   }
+}
+function fillCallout(mk, s){
+  var code = PREF_CODE[s[3]];
+  getDetails(code).then(function(d){
+    if(calloutMarkers.indexOf(mk) === -1) return;
+    if(!map || map.getZoom() < CALLOUT_ZOOM) return;
+    var det = d[s[0]] || ["", "", "", ""];
+    var desc = det[1] || "";
+    if(desc.length > 30) desc = desc.slice(0, 30) + "…";
+    var html = '<b>' + esc(s[1]) + '</b><br><span class="co-era">' + esc(s[2]) + '</span>' +
+      (desc ? '・<span class="co-desc">' + esc(desc) + '</span>' : '');
+    mk.bindTooltip(html, {permanent:true, direction:'top', offset:[0,-10], className:'map-callout', interactive:false});
+  }).catch(function(){});
 }
 
 /* ---------- detail ---------- */
