@@ -12,19 +12,24 @@
 </head>
 <body>
 <header class="site-header">
+  <svg class="header-wave" viewBox="0 0 600 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <path d="M0,95 C70,45 150,45 230,85 C310,125 390,60 470,85 C530,100 570,90 600,85 L600,120 L0,120 Z" fill="rgba(255,255,255,0.05)"/>
+    <path d="M0,105 C90,65 190,65 290,100 C370,125 480,85 600,105 L600,120 L0,120 Z" fill="rgba(255,255,255,0.04)"/>
+    <path d="M0,75 C60,35 140,35 200,70 C260,105 340,55 420,75 C500,95 560,80 600,75" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
+  </svg>
+  <div class="header-top">
+    <p class="header-lead">縄文から昭和まで・時代不明も</p>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="明るい／暗い切替">🌙 暗くする</button>
+  </div>
   <div class="header-inner">
     <div class="stamp" aria-hidden="true">歴</div>
     <div class="header-text">
       <h1>全国歴史マップ</h1>
       <p class="catch">近所から日本の歴史を発見しよう！</p>
     </div>
-    <button id="themeToggle" class="theme-toggle" type="button" aria-label="明るい／暗い切替">🌙 暗くする</button>
+    <span class="count-pill">歴史の場所 <b>23,611</b> 件</span>
   </div>
   <div class="ticker" aria-hidden="true"><span id="tickerText">ご寄付をありがとうございました！TOMOCK様，PIRO様　　ご寄付をありがとうございました！TOMOCK様，PIRO様　　</span></div>
-  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0,20 Q150,0 300,20 T600,20 T900,20 T1200,20 L1200,40 L0,40 Z" fill="#1f4e79"/>
-    <path d="M0,28 Q150,12 300,28 T600,28 T900,28 T1200,28 L1200,40 L0,40 Z" fill="#2e6da4" opacity="0.7"/>
-  </svg>
 </header>
 
 <a class="ofuse-side" href="https://ofuse.me/oshisubete" target="_blank" rel="noopener">サイトの品質向上のため、寄付のご協力をお願いします！全国推しマップ協会。</a>

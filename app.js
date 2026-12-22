@@ -21,11 +21,17 @@ var detailsCache = {};             // prefCode -> {id: [addr,desc,status,url,aff
 var listShown = 0, currentFiltered = [];
 
 var map = L.map("map").setView([36.2, 138.25], 5);
-var lightTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
-var darkTiles = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-  {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'});
+var lightTiles = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",
+  {maxZoom:18, attribution:'&copy; <a href="https://maps.gsi.go.jp/">国土地理院</a>'});
 lightTiles.addTo(map);
+
+/* スクロールで地図に戻った時にタイルが消える問題への対策 */
+window.addEventListener("resize", function(){ map.invalidateSize(); });
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ map.invalidateSize(); } });
+  }).observe(document.getElementById("map"));
+}
 
 var cluster = L.markerClusterGroup({
   chunkedLoading:true, maxClusterRadius:60,
@@ -225,7 +231,5 @@ themeBtn.addEventListener("click", function(){
   var dark = document.documentElement.getAttribute("data-theme") !== "dark";
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   themeBtn.textContent = dark ? "☀️ 明るくする" : "🌙 暗くする";
-  if(dark){ map.removeLayer(lightTiles); darkTiles.addTo(map); }
-  else { map.removeLayer(darkTiles); lightTiles.addTo(map); }
 });
 })();
