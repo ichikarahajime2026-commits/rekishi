@@ -15,6 +15,10 @@ ERAS.forEach(function(e){ eraOn[e] = (e !== "時代不明"); });
 var keyword = "";
 var detailsCache = {};             // prefCode -> {id: [addr,desc,status,url,aff?]}
 var listShown = 0, currentFiltered = [];
+var CALLOUT_ZOOM = 15;             // このズーム以上で名前の吹き出しを出す
+var CALLOUT_MAX = 60;              // 吹き出しの最大表示数（密集時は間引き）
+var allMarkers = [];               // 表示中のマーカー（吹き出し用）
+var calloutMarkers = [];           // 吹き出しを表示中のマーカー
 
 var map = L.map("map").setView([36.2, 138.25], 5);
 var lightTiles = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
@@ -43,7 +47,7 @@ if("IntersectionObserver" in window){
 }
 
 var cluster = L.markerClusterGroup({
-  chunkedLoading:true, maxClusterRadius:60,
+  chunkedLoading:true, maxClusterRadius:60, disableClusteringAtZoom:CALLOUT_ZOOM,
   iconCreateFunction:function(c){
     var n = c.getChildCount();
     var cls = n < 10 ? "small" : (n < 100 ? "medium" : "large");
@@ -51,6 +55,8 @@ var cluster = L.markerClusterGroup({
   }
 });
 map.addLayer(cluster);
+map.on("moveend", updateCallouts);
+map.on("zoomend", updateCallouts);
 
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g, function(c){
@@ -122,14 +128,43 @@ function applyFilters(){
       radius:6, color:"#fff", weight:1.5, fillColor:ERA_COLOR[s[2]], fillOpacity:.9
     });
     m._spotId = s[0];
+    m._spot = s;
     m.on("click", function(){ openDetail(s); });
     markers.push(m);
   });
   cluster.addLayers(markers);
+  allMarkers = markers;
+  updateCallouts();
   var note = eraOn["時代不明"] ? "" : "（時代不明は非表示中）";
   document.getElementById("shownCount").textContent =
     "表示中 " + fmt(currentFiltered.length) + "件 / 全" + fmt(meta.total) + "件 " + note;
   if(!document.getElementById("listPanel").hidden){ renderList(true); }
+}
+
+/* ---------- ズーム時の名前表示 ---------- */
+function clearCallouts(){
+  calloutMarkers.forEach(function(mk){ try{ mk.unbindTooltip(); }catch(e){} });
+  calloutMarkers = [];
+}
+function updateCallouts(){
+  if(!map || !allMarkers.length) return;
+  clearCallouts();
+  if(map.getZoom() < CALLOUT_ZOOM) return;
+  var bounds = map.getBounds();
+  var inView = [];
+  allMarkers.forEach(function(mk){
+    if(bounds.contains(mk.getLatLng())) inView.push(mk);
+  });
+  if(!inView.length) return;
+  var step = Math.max(1, Math.ceil(inView.length / CALLOUT_MAX));
+  for(var i = 0; i < inView.length; i += step){
+    var mk = inView[i];
+    var s = mk._spot;
+    if(!s) continue;
+    calloutMarkers.push(mk);
+    var html = '<b>' + esc(s[1]) + '</b><br><span class="co-era">' + esc(s[2]) + '</span>';
+    mk.bindTooltip(html, {permanent:true, direction:'top', offset:[0,-10], className:'map-callout', interactive:false});
+  }
 }
 
 /* ---------- detail ---------- */

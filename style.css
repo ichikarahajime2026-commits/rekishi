@@ -100,6 +100,16 @@ html[data-theme="dark"] .filter-btn{color:var(--accent)}
 .map-credit{position:absolute;left:10px;bottom:8px;z-index:500;background:rgba(255,255,255,.85);color:#333;font-size:11px;padding:1px 6px;border-radius:4px;pointer-events:none}
 html[data-theme="dark"] .map-credit{background:rgba(0,0,0,.6);color:#ddd}
 .leaflet-container{font-family:inherit}
+/* ズーム時の名前の吹き出し */
+.map-callout{
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.25);
+  color:var(--text); font-size:12px; padding:3px 8px; white-space:nowrap;
+  text-align:center; line-height:1.4;
+}
+.map-callout b{display:block; font-size:13px;}
+.map-callout .co-era{color:var(--muted); font-size:11px;}
+.map-callout::before{display:none;}
 
 /* 一覧 */
 .list-panel{margin-top:10px;background:var(--surface);border:none;border-top:4px solid var(--gold);border-radius:0;box-shadow:none;padding:0.7rem 0.9rem 0.9rem}
