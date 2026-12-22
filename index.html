@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全国歴史マップ｜近所から日本の歴史を発見しよう！</title>
+<meta name="description" content="縄文時代から昭和まで、全国23,611件の歴史の場所を地図で探せるマップ。近所から日本の歴史を発見しよう！">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="stamp" aria-hidden="true">歴</div>
+    <div class="header-text">
+      <h1>全国歴史マップ</h1>
+      <p class="catch">近所から日本の歴史を発見しよう！</p>
+    </div>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="明るい／暗い切替">🌙 暗くする</button>
+  </div>
+  <div class="ticker" aria-hidden="true"><span id="tickerText">ご寄付をありがとうございました！TOMOCK様，PIRO様　　ご寄付をありがとうございました！TOMOCK様，PIRO様　　</span></div>
+  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,20 Q150,0 300,20 T600,20 T900,20 T1200,20 L1200,40 L0,40 Z" fill="#1f4e79"/>
+    <path d="M0,28 Q150,12 300,28 T600,28 T900,28 T1200,28 L1200,40 L0,40 Z" fill="#2e6da4" opacity="0.7"/>
+  </svg>
+</header>
+
+<a class="ofuse-side" href="https://ofuse.me/oshisubete" target="_blank" rel="noopener">サイトの品質向上のため、寄付のご協力をお願いします！全国推しマップ協会。</a>
+
+<main>
+  <section class="filters" aria-label="絞り込み">
+    <div class="filter-row">
+      <button id="prefBtn" class="filter-btn" type="button">都道府県で絞る <span id="prefCount"></span></button>
+      <select id="citySelect" aria-label="市で絞る">
+        <option value="">市：すべて</option>
+      </select>
+      <input id="keyword" type="search" placeholder="名前・市で検索（例：姫路城）" aria-label="キーワード検索">
+      <button id="listBtn" class="filter-btn" type="button">一覧を見る</button>
+    </div>
+    <div id="prefPanel" class="pref-panel" hidden></div>
+    <div class="era-row" id="eraRow" aria-label="時代で絞る"></div>
+    <p class="counts"><span id="shownCount">読み込み中…</span></p>
+  </section>
+
+  <div class="map-wrap">
+    <div id="map" aria-label="歴史の場所マップ"></div>
+    <div class="map-credit">© oshimapjp</div>
+  </div>
+
+  <section id="listPanel" class="list-panel" hidden>
+    <h2>一覧 <span id="listCount"></span></h2>
+    <ul id="listItems"></ul>
+    <button id="moreBtn" class="filter-btn" type="button">もっと見る</button>
+  </section>
+
+  <aside id="detailPanel" class="detail-panel" hidden aria-label="場所の詳細">
+    <button id="detailClose" class="detail-close" type="button" aria-label="詳細を閉じる">×</button>
+    <div id="detailBody"></div>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <p>1970年以降のものは含みません。時代不明の場所の座標は代表点です（数十〜数百mの誤差があります）。</p>
+  <p>データは2026年12月22日時点のものです。行く前に公式情報も確認してください。</p>
+  <p>出典：『日本歴史地名大系』施設・地点項目データセット（CODH作成）doi:10.20676/00000456 ／ CC BY 4.0 ／ <a href="https://geoshape.ex.nii.ac.jp/nrct-poi/" target="_blank" rel="noopener">geoshape.ex.nii.ac.jp/nrct-poi/</a></p>
+  <p>本の価格・在庫は2026年12月22日にAmazonで確認したものです。購入前に当日確認してください。</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
