@@ -9,19 +9,15 @@ var ERA_COLOR = {
   "明治":"#ef6c00","大正":"#d81b60","昭和":"#546e7a","時代不明":"#9e9e9e"
 };
 var PREF_CODE = {"北海道":"01","青森県":"02","岩手県":"03","宮城県":"04","秋田県":"05","山形県":"06","福島県":"07","茨城県":"08","栃木県":"09","群馬県":"10","埼玉県":"11","千葉県":"12","東京都":"13","神奈川県":"14","新潟県":"15","富山県":"16","石川県":"17","福井県":"18","山梨県":"19","長野県":"20","岐阜県":"21","静岡県":"22","愛知県":"23","三重県":"24","滋賀県":"25","京都府":"26","大阪府":"27","兵庫県":"28","奈良県":"29","和歌山県":"30","鳥取県":"31","島根県":"32","岡山県":"33","広島県":"34","山口県":"35","徳島県":"36","香川県":"37","愛媛県":"38","高知県":"39","福岡県":"40","佐賀県":"41","長崎県":"42","熊本県":"43","大分県":"44","宮崎県":"45","鹿児島県":"46","沖縄県":"47"};
-var PREFS = Object.keys(PREF_CODE);
-
 var meta = null, spots = [];       // spots: [id,name,era,pref,city,lat,lng]
 var eraOn = {};                    // era -> bool (default: all on except 時代不明)
 ERAS.forEach(function(e){ eraOn[e] = (e !== "時代不明"); });
-var selPrefs = new Set();
-var selCity = "";
 var keyword = "";
 var detailsCache = {};             // prefCode -> {id: [addr,desc,status,url,aff?]}
 var listShown = 0, currentFiltered = [];
 
 var map = L.map("map").setView([36.2, 138.25], 5);
-var lightTiles = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",
+var lightTiles = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
   {maxZoom:18, attribution:'&copy; <a href="https://maps.gsi.go.jp/">国土地理院</a>'});
 lightTiles.addTo(map);
 
@@ -56,7 +52,7 @@ Promise.all([
   fetch("data/index.json").then(function(r){ return r.json(); })
 ]).then(function(res){
   meta = res[0]; spots = res[1].spots;
-  buildEraButtons(); buildPrefPanel();
+  buildEraButtons();
   document.getElementById("shownCount").textContent =
     "全" + fmt(meta.total) + "件（時代が分かるもの " + fmt(meta.known) + "件＋時代不明 " + fmt(meta.unknown) + "件）";
   applyFilters();
@@ -83,46 +79,6 @@ function buildEraButtons(){
     row.appendChild(b);
   });
 }
-function buildPrefPanel(){
-  var panel = document.getElementById("prefPanel");
-  PREFS.forEach(function(p){
-    var lab = document.createElement("label");
-    var cb = document.createElement("input");
-    cb.type = "checkbox"; cb.value = p;
-    cb.addEventListener("change", function(){
-      if(cb.checked){ selPrefs.add(p); } else { selPrefs.delete(p); }
-      updatePrefCount(); refreshCityOptions(); applyFilters();
-    });
-    lab.appendChild(cb);
-    lab.appendChild(document.createTextNode(" " + p + " (" + fmt(meta.prefs[p]||0) + ")"));
-    panel.appendChild(lab);
-  });
-  document.getElementById("prefBtn").addEventListener("click", function(){
-    panel.hidden = !panel.hidden;
-  });
-}
-function updatePrefCount(){
-  document.getElementById("prefCount").textContent = selPrefs.size ? "（" + selPrefs.size + "選択）" : "";
-}
-function refreshCityOptions(){
-  var sel = document.getElementById("citySelect");
-  var cities = new Set();
-  if(selPrefs.size){
-    spots.forEach(function(s){
-      if(selPrefs.has(s[3]) && eraOn[s[2]]) cities.add(s[4]);
-    });
-  }
-  var cur = sel.value;
-  sel.innerHTML = '<option value="">市：すべて</option>';
-  Array.from(cities).sort().forEach(function(c){
-    var o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o);
-  });
-  sel.disabled = !selPrefs.size;
-  if(cur && cities.has(cur)){ sel.value = cur; selCity = cur; } else { selCity = ""; }
-}
-document.getElementById("citySelect").addEventListener("change", function(e){
-  selCity = e.target.value; applyFilters();
-});
 document.getElementById("keyword").addEventListener("input", function(e){
   keyword = e.target.value.trim(); applyFilters();
 });
@@ -132,8 +88,6 @@ function filteredSpots(){
   var kw = keyword.toLowerCase();
   return spots.filter(function(s){
     if(!eraOn[s[2]]) return false;
-    if(selPrefs.size && !selPrefs.has(s[3])) return false;
-    if(selCity && s[4] !== selCity) return false;
     if(kw && (s[1]+" "+s[3]+" "+s[4]).toLowerCase().indexOf(kw) === -1) return false;
     return true;
   });
